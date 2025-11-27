@@ -32,7 +32,7 @@ async def get_operator(operator_id: int, db: AsyncSession = Depends(get_db)):
 async def create_operator(operator_data: OperatorCreate, db: AsyncSession = Depends(get_db)):
     """Создать нового оператора"""
     operator = Operator(**operator_data.model_dump())
-    await db.add(operator)
+    db.add(operator)
     await db.commit()
     await db.refresh(operator)
     return operator
@@ -78,7 +78,7 @@ async def deactivate_operator(operator_id: int, db: AsyncSession = Depends(get_d
 @router.patch("/{operator_id}/limit", response_model=OperatorResponse)
 async def update_operator_limit(
     operator_id: int,
-    lead_limit: int = Body(..., embed=True),
+    contact_limit: int = Body(..., embed=True),
     db: AsyncSession = Depends(get_db)
 ):
     """Обновить лимит лидов для оператора"""
@@ -86,7 +86,7 @@ async def update_operator_limit(
     if not operator:
         raise HTTPException(status_code=404, detail="Operator not found")
     
-    operator.lead_limit = lead_limit
+    operator.contact_limit = contact_limit
     await db.commit()
     await db.refresh(operator)
     return operator

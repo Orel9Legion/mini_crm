@@ -6,7 +6,7 @@ class OperatorCreate(BaseModel):
     """DTO для создания оператора"""
     name: str
     email: EmailStr
-    lead_limit: int = 10
+    contact_limit: int = 10
 
 
 class OperatorUpdate(BaseModel):
@@ -14,7 +14,7 @@ class OperatorUpdate(BaseModel):
     name: str | None = None
     email: EmailStr | None = None
     is_active: bool | None = None
-    lead_limit: int | None = None
+    contact_limit: int | None = None
 
 
 class OperatorResponse(BaseModel):

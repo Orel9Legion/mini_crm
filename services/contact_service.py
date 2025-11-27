@@ -17,11 +17,15 @@ class ContactDistributionService:
                 Operator.name.label("operator_name"),
                 OperatorSource.source_id.label("source_id"),
                 Contact.id.label("contact_id"),
-                Contact.contacted_at.label("contacted_at"),
-                Contact.details.label("details"),
+                Contact.lead_id.label("lead_id"),
+                Contact.contacted_at.label("contacted_at")
             )
-            .join(OperatorSource, Operator.id == OperatorSource.operator_id)
-            .outerjoin(Contact, (Contact.operator_id == Operator.id) & (Contact.source_id == OperatorSource.source_id))
+            .select_from(OperatorSource)
+            .join(Operator, OperatorSource.operator_id == Operator.id)
+            .outerjoin(OperatorContact, OperatorSource.operator_id == OperatorContact.operator_id)
+            .outerjoin(Contact, 
+                       (OperatorContact.contact_id == Contact.id) & 
+                       (Contact.source_id == OperatorSource.source_id))
             .order_by(Operator.name, OperatorSource.source_id, Contact.contacted_at.desc())
         )
 
@@ -40,8 +44,8 @@ class ContactDistributionService:
                 distribution[key].contacts.append(
                     ContactDistributionItem(
                         contact_id=row.contact_id,
-                        contacted_at=row.contacted_at,
-                        details=row.details
+                        lead_id=row.lead_id,
+                        contacted_at=row.contacted_at
                     )
                 )
 
@@ -108,6 +112,7 @@ class ContactCreateService:
             message=contact_data.message
         )
         self.db.add(contact)
+        await self.db.commit()
         await self.db.refresh(contact)
         
         operator_contact = OperatorContact(
